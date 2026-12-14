@@ -727,6 +727,7 @@ type ExpectedMetaForFullBase58 = {
             stackHeight?: number;
         }>[];
     }>[];
+    loadedAccountsDataSize?: number;
     logMessages: readonly string[] | null;
     postBalances: readonly Lamports[];
     postTokenBalances?: readonly TokenBalance[];
@@ -994,6 +995,7 @@ type ExpectedMetaForFullBase64 = {
             stackHeight?: number;
         }>[];
     }>[];
+    loadedAccountsDataSize?: number;
     logMessages: readonly string[] | null;
     postBalances: readonly Lamports[];
     postTokenBalances?: readonly TokenBalance[];
@@ -1219,6 +1221,7 @@ type ExpectedMetaForFullJsonParsedBase = {
         index: number;
         instructions: readonly ExpectedTransactionInstructionForFullJsonParsed[];
     }>[];
+    loadedAccountsDataSize?: number;
     logMessages: readonly string[] | null;
     postBalances: readonly Lamports[];
     postTokenBalances?: readonly TokenBalance[];
@@ -1403,6 +1406,7 @@ type ExpectedMetaForFullJsonBase = {
         index: number;
         instructions: readonly ExpectedTransactionInstructionForFullJson[];
     }>[];
+    loadedAccountsDataSize?: number;
     logMessages: readonly string[] | null;
     postBalances: readonly Lamports[];
     postTokenBalances?: readonly TokenBalance[];
@@ -1585,3 +1589,14 @@ rpcSubscriptions
             BlockNotificationsApiNotificationWithTransactions<ExpectedTransactionForFullJsonLegacy>
     >
 >;
+
+// [DESCRIBE] `numRewardPartitions` on block notifications.
+void (async () => {
+    // It is an optional bigint.
+    const notifications = await rpcSubscriptions
+        .blockNotifications('all')
+        .subscribe({ abortSignal: new AbortController().signal });
+    for await (const notification of notifications) {
+        notification.value.block?.numRewardPartitions satisfies bigint | undefined;
+    }
+})();

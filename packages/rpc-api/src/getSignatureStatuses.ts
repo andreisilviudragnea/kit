@@ -20,6 +20,8 @@ type SignatureStatusResult = Readonly<{
     /**
      * Number of blocks since signature confirmation or `null` if rooted as well as finalized by a
      * supermajority of the cluster.
+     *
+     * On Alpenglow clusters, this is `0n` until the transaction is finalized.
      */
     confirmations: bigint | null;
     /** If the transaction failed, this property will contain the error */
@@ -48,6 +50,18 @@ export type GetSignatureStatusesApi = {
          */
         signatures: readonly Signature[],
         config?: Readonly<{
+            /**
+             * Look up statuses as of the highest slot that has reached this level of commitment.
+             *
+             * @defaultValue Unlike most methods, the server default is `"processed"`, and the
+             * `createSolanaRpc*()` helpers do not apply their default commitment to this method.
+             */
+            commitment?: Commitment;
+            /**
+             * Prevents accessing stale data by enforcing that the RPC node has processed
+             * transactions up to this slot
+             */
+            minContextSlot?: Slot;
             /**
              * Determines whether the search for a transaction with a given signature will consider
              * any more than what is available in the recent status cache that retains statuses for

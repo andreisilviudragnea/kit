@@ -97,6 +97,7 @@ function getAllowedNumericKeypaths(): AllowedNumericKeypaths<
         memoizedKeypaths = {
             accountNotifications: jsonParsedAccountsConfigs.map(c => ['value', ...c]),
             blockNotifications: [
+                ['value', 'block', 'transactions', KEYPATH_WILDCARD, 'meta', 'loadedAccountsDataSize'],
                 ...tokenBalancesConfigs.flatMap(c => [
                     [
                         'value',
@@ -147,10 +148,8 @@ function getAllowedNumericKeypaths(): AllowedNumericKeypaths<
                 ['value', 'block', 'rewards', KEYPATH_WILDCARD, 'commission'],
                 ['value', 'block', 'rewards', KEYPATH_WILDCARD, 'commissionBps'],
             ],
-            programNotifications: jsonParsedAccountsConfigs.flatMap(c => [
-                ['value', KEYPATH_WILDCARD, 'account', ...c],
-                [KEYPATH_WILDCARD, 'account', ...c],
-            ]),
+            // Each notification's `value` is a single keyed account, not an array of them
+            programNotifications: jsonParsedAccountsConfigs.map(c => ['value', 'account', ...c]),
         };
     }
     return memoizedKeypaths;

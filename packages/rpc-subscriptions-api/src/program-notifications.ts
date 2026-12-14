@@ -8,8 +8,10 @@ import type {
     AccountInfoWithJsonData,
     AccountInfoWithPubkey,
     Commitment,
+    DataSlice,
     GetProgramAccountsDatasizeFilter,
     GetProgramAccountsMemcmpFilter,
+    GetProgramAccountsTokenAccountStateFilter,
     SolanaRpcResponse,
 } from '@solana/rpc-types';
 
@@ -30,13 +32,27 @@ type ProgramNotificationsApiCommonConfig = Readonly<{
      *
      * This is useful when your aim is to find program accounts whose purpose is uniquely determined
      * by having a data buffer of a known size, or whose data contains a known series of bytes (eg.
-     * a discriminator).
+     * a discriminator). Use the `'tokenAccountState'` filter to match only initialized SPL Token
+     * and Token-2022 token accounts.
      *
      * You can specify up to 4 filters.
      *
      * @defaultValue When omitted, no filters are applied.
      */
-    filters?: readonly Readonly<GetProgramAccountsDatasizeFilter | GetProgramAccountsMemcmpFilter>[];
+    filters?: readonly Readonly<
+        GetProgramAccountsDatasizeFilter | GetProgramAccountsMemcmpFilter | GetProgramAccountsTokenAccountStateFilter
+    >[];
+}>;
+
+type ProgramNotificationsApiSliceableCommonConfig = Readonly<{
+    /**
+     * Define which slice of the account's data you want the notifications to contain.
+     *
+     * Use this to save network bandwidth and encoding time when you do not need the entire buffer.
+     *
+     * Data slicing is available for every encoding except `"jsonParsed"`.
+     */
+    dataSlice?: DataSlice;
 }>;
 
 export type ProgramNotificationsApi = {
@@ -56,6 +72,7 @@ export type ProgramNotificationsApi = {
     programNotifications(
         programId: Address,
         config: ProgramNotificationsApiCommonConfig &
+            ProgramNotificationsApiSliceableCommonConfig &
             Readonly<{
                 encoding: 'base64';
             }>,
@@ -77,6 +94,7 @@ export type ProgramNotificationsApi = {
     programNotifications(
         programId: Address,
         config: ProgramNotificationsApiCommonConfig &
+            ProgramNotificationsApiSliceableCommonConfig &
             Readonly<{
                 encoding: 'base64+zstd';
             }>,
@@ -111,7 +129,7 @@ export type ProgramNotificationsApi = {
      * {@link GetProgramAccountsApi.getProgramAccounts} RPC HTTP method.
      *
      * If the account has data, it will be returned in the response as a tuple whose first element
-     * is a base58-encoded string. If the account contains more than 129 bytes of data, the `data`
+     * is a base58-encoded string. If the account contains more than 128 bytes of data, the `data`
      * field will materialize as the string `"error: data too large for bs58 encoding"`.
      *
      * {@label base58}
@@ -120,6 +138,7 @@ export type ProgramNotificationsApi = {
     programNotifications(
         programId: Address,
         config: ProgramNotificationsApiCommonConfig &
+            ProgramNotificationsApiSliceableCommonConfig &
             Readonly<{
                 encoding: 'base58';
             }>,
@@ -132,7 +151,7 @@ export type ProgramNotificationsApi = {
      * {@link GetProgramAccountsApi.getProgramAccounts} RPC HTTP method.
      *
      * If the account has data, it will be returned in the response as a base58-encoded string. If
-     * the account contains more than 129 bytes of data, the `data` field will materialize as the
+     * the account contains more than 128 bytes of data, the `data` field will materialize as the
      * string `"error: data too large for bs58 encoding"`.
      *
      * {@label base58-legacy}
@@ -140,6 +159,6 @@ export type ProgramNotificationsApi = {
      */
     programNotifications(
         programId: Address,
-        config?: ProgramNotificationsApiCommonConfig,
+        config?: ProgramNotificationsApiCommonConfig & ProgramNotificationsApiSliceableCommonConfig,
     ): ProgramNotificationsApiNotificationBase<AccountInfoWithBase58Bytes>;
 };

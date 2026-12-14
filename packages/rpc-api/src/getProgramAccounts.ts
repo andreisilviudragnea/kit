@@ -11,6 +11,7 @@ import type {
     DataSlice,
     GetProgramAccountsDatasizeFilter,
     GetProgramAccountsMemcmpFilter,
+    GetProgramAccountsTokenAccountStateFilter,
     Slot,
     SolanaRpcResponse,
 } from '@solana/rpc-types';
@@ -30,7 +31,7 @@ type GetProgramAccountsApiCommonConfig = Readonly<{
      * Determines how the accounts' data should be encoded in the response.
      *
      * - `'base58'` returns a tuple whose first element is the data as a base58-encoded string. If
-     *   the account contains more than 129 bytes of data, an error will be raised.
+     *   the account contains more than 128 bytes of data, an error will be raised.
      * - `'base64'` returns a tuple whose first element is the data as a base64-encoded string.
      * - `'base64+zstd'` returns a tuple whose first element is the
      *   [ZStandard](https://facebook.github.io/zstd/)-compressed data as a base64-encoded string.
@@ -45,18 +46,30 @@ type GetProgramAccountsApiCommonConfig = Readonly<{
      *
      * This is useful when your aim is to find program accounts whose purpose is uniquely determined
      * by having a data buffer of a known size, or whose data contains a known series of bytes (eg.
-     * a discriminator).
+     * a discriminator). Use the `'tokenAccountState'` filter to match only initialized SPL Token
+     * and Token-2022 token accounts.
      *
      * You can specify up to 4 filters.
      *
      * @defaultValue When omitted, no filters are applied.
      */
-    filters?: readonly (GetProgramAccountsDatasizeFilter | GetProgramAccountsMemcmpFilter)[];
+    filters?: readonly (
+        | GetProgramAccountsDatasizeFilter
+        | GetProgramAccountsMemcmpFilter
+        | GetProgramAccountsTokenAccountStateFilter
+    )[];
     /**
      * Prevents accessing stale data by enforcing that the RPC node has processed transactions up to
      * this slot
      */
     minContextSlot?: Slot;
+    /**
+     * Whether to sort the results by account public key. Pass `false` to let the server skip sorting,
+     * which can make large queries faster.
+     *
+     * @defaultValue `true`
+     */
+    sortResults?: boolean;
     /**
      * Wraps the result in an {@link RpcResponse} when `true`
      *
@@ -71,7 +84,7 @@ type GetProgramAccountsApiSliceableCommonConfig = Readonly<{
      *
      * Use this to save network bandwidth and encoding time when you do not need the entire buffer.
      *
-     * Data slicing is only available for `"base58"`, `"base64"`, and `"base64+zstd"` encodings.
+     * Data slicing is available for every encoding except `"jsonParsed"`.
      */
     dataSlice?: DataSlice;
 }>;
@@ -193,7 +206,7 @@ export type GetProgramAccountsApi = {
      * Fetches information associated with all accounts owned by the program at the given address.
      *
      * If the accounts have data, it will be returned in the response as a tuple whose first element
-     * is a base58-encoded string. If any account contains more than 129 bytes of data, this method
+     * is a base58-encoded string. If any account contains more than 128 bytes of data, this method
      * will raise an error.
      *
      * {@label base58-withcontext}
@@ -212,7 +225,7 @@ export type GetProgramAccountsApi = {
      * Fetches information associated with all accounts owned by the program at the given address.
      *
      * If the accounts have data, it will be returned in the response as a tuple whose first element
-     * is a base58-encoded string. If any account contains more than 129 bytes of data, this method
+     * is a base58-encoded string. If any account contains more than 128 bytes of data, this method
      * will raise an error.
      *
      * {@label base58}
@@ -231,7 +244,7 @@ export type GetProgramAccountsApi = {
      * Fetches information associated with all accounts owned by the program at the given address.
      *
      * If the accounts have data, it will be returned in the response as a base58-encoded string. If
-     * any account contains more than 129 bytes of data, this method will raise an error.
+     * any account contains more than 128 bytes of data, this method will raise an error.
      *
      * {@label base58-legacy-withcontext}
      * @see https://solana.com/docs/rpc/http/getprogramaccounts
@@ -248,7 +261,7 @@ export type GetProgramAccountsApi = {
      * Fetches information associated with all accounts owned by the program at the given address.
      *
      * If the accounts have data, it will be returned in the response as a base58-encoded string. If
-     * any account contains more than 129 bytes of data, this method will raise an error.
+     * any account contains more than 128 bytes of data, this method will raise an error.
      *
      * {@label base58-legacy-withcontext}
      * @see https://solana.com/docs/rpc/http/getprogramaccounts

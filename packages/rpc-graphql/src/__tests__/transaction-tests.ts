@@ -97,6 +97,71 @@ describe('transaction', () => {
                 },
             });
         });
+        it("can query a transaction's loadedAccountsDataSize from it's meta", async () => {
+            expect.assertions(1);
+            mockRpcTransport.mockResolvedValueOnce(mockTransactionVote);
+            const source = /* GraphQL */ `
+                query testQuery($signature: Signature!) {
+                    transaction(signature: $signature) {
+                        meta {
+                            loadedAccountsDataSize
+                        }
+                    }
+                }
+            `;
+            const result = await rpcGraphQL.query(source, { signature });
+            expect(result).toMatchObject({
+                data: {
+                    transaction: {
+                        meta: {
+                            loadedAccountsDataSize: 4096,
+                        },
+                    },
+                },
+            });
+        });
+        it("can query a transaction's costUnits from it's meta", async () => {
+            expect.assertions(1);
+            mockRpcTransport.mockResolvedValueOnce(mockTransactionVote);
+            const source = /* GraphQL */ `
+                query testQuery($signature: Signature!) {
+                    transaction(signature: $signature) {
+                        meta {
+                            costUnits
+                        }
+                    }
+                }
+            `;
+            const result = await rpcGraphQL.query(source, { signature });
+            expect(result).toMatchObject({
+                data: {
+                    transaction: {
+                        meta: {
+                            costUnits: 2200n,
+                        },
+                    },
+                },
+            });
+        });
+        it("can query a transaction's transactionIndex", async () => {
+            expect.assertions(1);
+            mockRpcTransport.mockResolvedValueOnce(mockTransactionVote);
+            const source = /* GraphQL */ `
+                query testQuery($signature: Signature!) {
+                    transaction(signature: $signature) {
+                        transactionIndex
+                    }
+                }
+            `;
+            const result = await rpcGraphQL.query(source, { signature });
+            expect(result).toMatchObject({
+                data: {
+                    transaction: {
+                        transactionIndex: 3,
+                    },
+                },
+            });
+        });
         it("can query several fields from a transaction's meta", async () => {
             expect.assertions(1);
             mockRpcTransport.mockResolvedValueOnce(mockTransactionVote);

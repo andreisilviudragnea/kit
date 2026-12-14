@@ -331,7 +331,7 @@ describe('getAccountInfo', () => {
                     value: {
                         data: ['AAAAAAAAANA/DA==', 'base64'],
                         executable: false,
-                        lamports: 960480n,
+                        lamports: expect.any(BigInt), // Set by the node's genesis, not the fixture
                         owner: 'Config1111111111111111111111111111111111111',
                         rentEpoch: 0n,
                         space: 10n,
@@ -630,7 +630,7 @@ describe('getAccountInfo', () => {
                         data: {
                             parsed: {
                                 info: expect.objectContaining({
-                                    lamportsPerByte: '6960',
+                                    lamportsPerByte: expect.any(String), // Set by the node's rent configuration
                                 }),
                                 type: 'rent',
                             },
@@ -1055,6 +1055,18 @@ describe('getAccountInfo', () => {
                 .send();
 
             expect(accountInfo.value?.data).toStrictEqual(['dGVzdCA=', 'base64']);
+        });
+    });
+
+    describe('when called with a `dataSlice` and no encoding', () => {
+        it('returns the slice of the data as base58 bytes', async () => {
+            expect.assertions(1);
+            // See scripts/fixtures/GQE2yjns7SKKuMc89tveBDpzYHwXfeuB2PGAbGaPWc6G.json
+            const address =
+                'GQE2yjns7SKKuMc89tveBDpzYHwXfeuB2PGAbGaPWc6G' as Address<'GQE2yjns7SKKuMc89tveBDpzYHwXfeuB2PGAbGaPWc6G'>;
+            const accountInfo = await rpc.getAccountInfo(address, { dataSlice: { length: 4, offset: 0 } }).send();
+            // The fixture's data is `test data`, so this is base58 for `test`
+            expect(accountInfo.value?.data).toBe('3yZe7d');
         });
     });
 });
